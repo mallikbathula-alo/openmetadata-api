@@ -1,0 +1,653 @@
+{
+  "version": "2026-05-29",
+  "purpose": "Bootstrap OpenMetadata classification tags for retail personal data enrichment.",
+  "sources": [
+    {
+      "id": "edpb_personal_data",
+      "name": "European Data Protection Board - What is personal data?",
+      "url": "https://www.edpb.europa.eu/sme-data-protection-guide/faq-frequently-asked-questions/answer/what-personal-data_en"
+    },
+    {
+      "id": "gdpr_article_9",
+      "name": "GDPR Article 9 special categories of personal data",
+      "url": "https://gdpr-info.eu/art-9-gdpr/"
+    },
+    {
+      "id": "ccpa_sensitive_pi",
+      "name": "California CCPA sensitive personal information",
+      "url": "https://oag.ca.gov/privacy/ccpa"
+    },
+    {
+      "id": "cpra_statute_2026",
+      "name": "California Consumer Privacy Act statute effective 2026-01-01",
+      "url": "https://cppa.ca.gov/regulations/pdf/20260101_ccpa_statute.pdf"
+    },
+    {
+      "id": "pci_dss",
+      "name": "PCI DSS cardholder data and sensitive authentication data",
+      "url": "https://www.pcisecuritystandards.org/standards/pci-dss/"
+    }
+  ],
+  "classifications": [
+    {
+      "name": "RetailPersonalData",
+      "description": "Detailed retail personal data categories that can directly or indirectly identify a customer, prospect, employee, or other person. Keep OpenMetadata's built-in PII and PersonalData classifications for mutually-exclusive sensitivity labels.",
+      "tags": [
+        {
+          "name": "Name",
+          "description": "A person's full name, first name, last name, or display name.",
+          "sensitivity": "personal",
+          "aliases": ["full name", "first name", "last name", "customer name", "contact name"],
+          "column_name_patterns": ["name", "first_name", "last_name", "full_name", "customer_name"],
+          "description_phrases": ["customer name", "person name", "individual name"],
+          "retail_examples": ["billing name", "shipping recipient name", "loyalty member name"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "Email",
+          "description": "Email address or transformed email identifier associated with a person.",
+          "sensitivity": "personal",
+          "aliases": ["email address", "e-mail", "email hash", "encrypted email"],
+          "column_name_patterns": ["email", "email_address", "email_hash", "email_encrypted"],
+          "description_phrases": ["email address", "encrypted email", "hashed email"],
+          "retail_examples": ["marketing email", "order contact email", "account email"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "Phone",
+          "description": "Phone, mobile, or other telephone number associated with a person.",
+          "sensitivity": "personal",
+          "aliases": ["phone number", "mobile number", "telephone"],
+          "column_name_patterns": ["phone", "phone_number", "mobile", "mobile_number", "telephone"],
+          "description_phrases": ["phone number", "mobile number", "telephone number"],
+          "retail_examples": ["sms marketing phone", "delivery contact phone"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "PostalAddress",
+          "description": "Street, mailing, billing, shipping, or home address data for a person or household.",
+          "sensitivity": "personal",
+          "aliases": ["home address", "mailing address", "billing address", "shipping address"],
+          "column_name_patterns": ["address", "street", "city", "state", "postal_code", "zip", "zipcode"],
+          "description_phrases": ["home address", "mailing address", "billing address", "shipping address"],
+          "retail_examples": ["delivery address", "billing address", "return pickup address"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "DateOfBirth",
+          "description": "Date of birth, birth date, age verification date, or transformed birth date value.",
+          "sensitivity": "sensitive",
+          "aliases": ["birth date", "dob", "date of birth"],
+          "column_name_patterns": ["dob", "birth_date", "birthdate", "date_of_birth"],
+          "description_phrases": ["date of birth", "birth date"],
+          "retail_examples": ["age-gated product eligibility", "birthday promotion"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "CustomerIdentifier",
+          "description": "Customer, consumer, person, shopper, client, or party identifier that can link records to an individual.",
+          "sensitivity": "personal",
+          "aliases": ["customer id", "consumer id", "shopper id", "person id", "party id"],
+          "column_name_patterns": ["customer_id", "consumer_id", "shopper_id", "person_id", "party_id"],
+          "description_phrases": ["customer identifier", "consumer identifier", "shopper identifier"],
+          "retail_examples": ["ecommerce customer id", "crm contact id", "customer master id"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "LoyaltyIdentifier",
+          "description": "Loyalty, rewards, membership, or subscriber identifier tied to a customer.",
+          "sensitivity": "personal",
+          "aliases": ["loyalty id", "membership id", "rewards id", "subscriber id"],
+          "column_name_patterns": ["loyalty_id", "member_id", "membership_id", "rewards_id", "subscriber_id"],
+          "description_phrases": ["loyalty identifier", "membership identifier", "rewards identifier"],
+          "retail_examples": ["loyalty account number", "rewards member id", "membership card id"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "AccountIdentifier",
+          "description": "Online account, profile, or login identifier associated with a customer.",
+          "sensitivity": "personal",
+          "aliases": ["account id", "profile id", "login id", "user id"],
+          "column_name_patterns": ["account_id", "profile_id", "login_id", "user_id", "username"],
+          "description_phrases": ["account identifier", "profile identifier", "login identifier"],
+          "retail_examples": ["site account id", "mobile app user id"],
+          "source_refs": ["edpb_personal_data", "ccpa_sensitive_pi"]
+        },
+        {
+          "name": "OnlineIdentifier",
+          "description": "Online identifier that can recognize or link activity to a person or device.",
+          "sensitivity": "personal",
+          "aliases": ["online identifier", "web identifier", "digital identifier"],
+          "column_name_patterns": ["online_id", "web_id", "visitor_id", "anonymous_id", "identity_id"],
+          "description_phrases": ["online identifier", "web identifier", "visitor identifier"],
+          "retail_examples": ["site visitor id", "anonymous analytics id"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "IPAddress",
+          "description": "Internet Protocol address associated with a user, household, device, or session.",
+          "sensitivity": "personal",
+          "aliases": ["ip", "ip address", "client ip"],
+          "column_name_patterns": ["ip", "ip_address", "client_ip", "remote_ip"],
+          "description_phrases": ["ip address", "internet protocol address"],
+          "retail_examples": ["web session ip", "login ip address", "fraud signal ip"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "CookieID",
+          "description": "Cookie, pixel, or browser identifier that can link web behavior to a person or device.",
+          "sensitivity": "personal",
+          "aliases": ["cookie id", "browser cookie", "pixel id"],
+          "column_name_patterns": ["cookie", "cookie_id", "browser_id", "pixel_id"],
+          "description_phrases": ["cookie identifier", "browser identifier", "pixel identifier"],
+          "retail_examples": ["marketing cookie id", "web analytics cookie"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "DeviceID",
+          "description": "Device, mobile device, or app installation identifier linked to a person or household.",
+          "sensitivity": "personal",
+          "aliases": ["device id", "mobile device id", "app install id"],
+          "column_name_patterns": ["device_id", "mobile_device_id", "app_instance_id", "installation_id"],
+          "description_phrases": ["device identifier", "mobile device identifier"],
+          "retail_examples": ["mobile app device id", "in-store app beacon device id"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "AdvertisingID",
+          "description": "Advertising identifier used for measurement, targeting, attribution, or audience matching.",
+          "sensitivity": "personal",
+          "aliases": ["advertising id", "ad id", "idfa", "gaid"],
+          "column_name_patterns": ["advertising_id", "ad_id", "idfa", "gaid"],
+          "description_phrases": ["advertising identifier", "ad identifier"],
+          "retail_examples": ["mobile attribution id", "paid media audience id"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "PreciseLocation",
+          "description": "Precise geolocation, latitude/longitude, GPS, or similarly granular location data.",
+          "sensitivity": "sensitive",
+          "aliases": ["precise geolocation", "gps", "latitude longitude"],
+          "column_name_patterns": ["latitude", "longitude", "lat", "lon", "gps", "geo_point"],
+          "description_phrases": ["precise geolocation", "gps location", "latitude and longitude"],
+          "retail_examples": ["store visit GPS", "delivery drop-off geolocation"],
+          "source_refs": ["edpb_personal_data", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "GeneralLocation",
+          "description": "Region, market, DMA, store area, ZIP, or other coarse location linked to a person or household.",
+          "sensitivity": "personal",
+          "aliases": ["general location", "coarse location", "market", "dma"],
+          "column_name_patterns": ["market", "region", "dma", "store_area", "geo_region"],
+          "description_phrases": ["general location", "coarse location", "market area"],
+          "retail_examples": ["preferred store market", "customer region"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "PurchaseHistory",
+          "description": "Products, orders, purchases, receipts, subscriptions, or transaction history tied to a person.",
+          "sensitivity": "personal",
+          "aliases": ["purchase history", "order history", "transaction history", "receipt history"],
+          "column_name_patterns": ["purchase_history", "order_history", "transaction_history", "receipt", "orders"],
+          "description_phrases": ["purchase history", "order history", "transaction history"],
+          "retail_examples": ["customer order history", "receipt line items", "subscription purchase history"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "BrowsingHistory",
+          "description": "Browsing, page view, clickstream, search, product view, or app interaction history linked to a person or device.",
+          "sensitivity": "personal",
+          "aliases": ["browsing history", "clickstream", "page views", "product views"],
+          "column_name_patterns": ["browsing_history", "clickstream", "page_view", "product_view", "session_event"],
+          "description_phrases": ["browsing history", "clickstream history", "product view history"],
+          "retail_examples": ["site clickstream", "app product views", "search query history"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "PreferenceProfile",
+          "description": "Stated or inferred preferences, interests, affinities, sizes, styles, or profile attributes tied to a person.",
+          "sensitivity": "personal",
+          "aliases": ["preferences", "profile", "affinity", "interests"],
+          "column_name_patterns": ["preference", "affinity", "interest", "profile_attribute", "segment"],
+          "description_phrases": ["customer preference", "inferred preference", "profile attribute"],
+          "retail_examples": ["preferred size", "brand affinity", "category preference"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "MarketingConsent",
+          "description": "Opt-in, opt-out, consent, subscription, do-not-sell/share, or communication preference status.",
+          "sensitivity": "personal",
+          "aliases": ["consent", "opt in", "opt out", "marketing preference", "do not sell"],
+          "column_name_patterns": ["consent", "opt_in", "opt_out", "unsubscribe", "do_not_sell", "do_not_share"],
+          "description_phrases": ["marketing consent", "communication preference", "do not sell", "do not share"],
+          "retail_examples": ["email opt-in", "sms opt-out", "sale/share preference"],
+          "source_refs": ["ccpa_sensitive_pi"]
+        },
+        {
+          "name": "HouseholdIdentifier",
+          "description": "Household, family, address cluster, or shared-account identifier that can link people together.",
+          "sensitivity": "personal",
+          "aliases": ["household id", "family id", "address cluster"],
+          "column_name_patterns": ["household_id", "family_id", "address_cluster_id"],
+          "description_phrases": ["household identifier", "family identifier"],
+          "retail_examples": ["household loyalty profile", "shared delivery address household"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "CommunicationContent",
+          "description": "Contents of mail, email, text messages, customer support messages, or private communications.",
+          "sensitivity": "sensitive",
+          "aliases": ["message content", "email body", "text message", "private communication"],
+          "column_name_patterns": ["message_body", "email_body", "text_body", "communication_content"],
+          "description_phrases": ["contents of email", "contents of text messages", "message content"],
+          "retail_examples": ["support email body", "sms conversation text"],
+          "source_refs": ["ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "Photograph",
+          "description": "Photo, image, video frame, or visual recording containing a person.",
+          "sensitivity": "personal",
+          "aliases": ["photo", "image", "video", "profile picture"],
+          "column_name_patterns": ["photo", "image", "avatar", "profile_picture", "video"],
+          "description_phrases": ["photograph of individual", "profile photo", "customer image"],
+          "retail_examples": ["profile avatar", "store security image reference"],
+          "source_refs": ["edpb_personal_data"]
+        }
+      ]
+    },
+    {
+      "name": "SensitivePII",
+      "description": "Personal data categories that usually need stronger access controls, legal review, or special handling.",
+      "tags": [
+        {
+          "name": "SocialSecurityNumber",
+          "description": "Social security number or transformed SSN value.",
+          "sensitivity": "sensitive",
+          "aliases": ["ssn", "social security number"],
+          "column_name_patterns": ["ssn", "social_security_number"],
+          "description_phrases": ["social security number"],
+          "retail_examples": ["employee tax onboarding", "credit application"],
+          "source_refs": ["edpb_personal_data", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "DriversLicenseNumber",
+          "description": "Driver's license number or state identification number.",
+          "sensitivity": "sensitive",
+          "aliases": ["driver license", "drivers license", "state id"],
+          "column_name_patterns": ["drivers_license", "driver_license", "state_id_number"],
+          "description_phrases": ["driver's license", "drivers license", "state identification card"],
+          "retail_examples": ["age verification", "return fraud check"],
+          "source_refs": ["ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "PassportNumber",
+          "description": "Passport number or transformed passport identifier.",
+          "sensitivity": "sensitive",
+          "aliases": ["passport", "passport number"],
+          "column_name_patterns": ["passport", "passport_number"],
+          "description_phrases": ["passport number"],
+          "retail_examples": ["travel retail identity verification"],
+          "source_refs": ["edpb_personal_data", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "GovernmentIdentifier",
+          "description": "Government-issued identifier not covered by a more specific tag.",
+          "sensitivity": "sensitive",
+          "aliases": ["government id", "national id", "tax id"],
+          "column_name_patterns": ["government_id", "national_id", "tax_id"],
+          "description_phrases": ["government identifier", "national identifier", "tax identifier"],
+          "retail_examples": ["tax exemption certificate id", "marketplace seller tax id"],
+          "source_refs": ["edpb_personal_data", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "FinancialAccount",
+          "description": "Financial account, bank account, debit account, credit account, or account access information.",
+          "sensitivity": "sensitive",
+          "aliases": ["financial account", "bank account", "routing number", "iban"],
+          "column_name_patterns": ["financial_account", "bank_account", "account_number", "routing_number", "iban"],
+          "description_phrases": ["financial account", "bank account", "routing number"],
+          "retail_examples": ["refund bank account", "seller payout account"],
+          "source_refs": ["edpb_personal_data", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "HealthInformation",
+          "description": "Health, medical, prescription, disability, or accessibility information about a person.",
+          "sensitivity": "special_category",
+          "aliases": ["health data", "medical data", "prescription", "disability"],
+          "column_name_patterns": ["health", "medical", "prescription", "disability", "accessibility_need"],
+          "description_phrases": ["health information", "medical information", "prescription information"],
+          "retail_examples": ["pharmacy purchase profile", "accessibility accommodation request"],
+          "source_refs": ["gdpr_article_9", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "BiometricIdentifier",
+          "description": "Biometric data used or usable to uniquely identify a person.",
+          "sensitivity": "special_category",
+          "aliases": ["biometric", "fingerprint", "faceprint", "voiceprint"],
+          "column_name_patterns": ["biometric", "fingerprint", "faceprint", "voiceprint", "palmprint"],
+          "description_phrases": ["biometric information", "uniquely identifying", "fingerprint", "faceprint"],
+          "retail_examples": ["biometric checkout", "employee access biometric"],
+          "source_refs": ["edpb_personal_data", "gdpr_article_9", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "GeneticData",
+          "description": "Genetic data or genetic test information.",
+          "sensitivity": "special_category",
+          "aliases": ["genetic", "genetic data", "dna"],
+          "column_name_patterns": ["genetic", "dna"],
+          "description_phrases": ["genetic data", "genetic test"],
+          "retail_examples": ["wellness partner genetic profile"],
+          "source_refs": ["gdpr_article_9", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "RaceEthnicity",
+          "description": "Racial or ethnic origin information, including inferred or declared values.",
+          "sensitivity": "special_category",
+          "aliases": ["race", "ethnicity", "racial origin", "ethnic origin"],
+          "column_name_patterns": ["race", "ethnicity", "ethnic_origin", "racial_origin"],
+          "description_phrases": ["racial origin", "ethnic origin", "race or ethnicity"],
+          "retail_examples": ["DEI survey response", "research demographic attribute"],
+          "source_refs": ["gdpr_article_9", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "ReligionBelief",
+          "description": "Religious, philosophical, or similar belief information.",
+          "sensitivity": "special_category",
+          "aliases": ["religion", "religious belief", "philosophical belief"],
+          "column_name_patterns": ["religion", "religious_belief", "philosophical_belief"],
+          "description_phrases": ["religious belief", "philosophical belief"],
+          "retail_examples": ["holiday preference survey when tied to belief"],
+          "source_refs": ["gdpr_article_9", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "PoliticalOpinion",
+          "description": "Political opinion, affiliation, or similar political preference information.",
+          "sensitivity": "special_category",
+          "aliases": ["political opinion", "political affiliation"],
+          "column_name_patterns": ["political_opinion", "political_affiliation"],
+          "description_phrases": ["political opinion", "political affiliation"],
+          "retail_examples": ["survey attribute revealing political opinion"],
+          "source_refs": ["gdpr_article_9"]
+        },
+        {
+          "name": "UnionMembership",
+          "description": "Trade union membership or union affiliation information.",
+          "sensitivity": "special_category",
+          "aliases": ["union membership", "trade union"],
+          "column_name_patterns": ["union_membership", "trade_union"],
+          "description_phrases": ["trade union membership", "union membership"],
+          "retail_examples": ["employee union membership attribute"],
+          "source_refs": ["gdpr_article_9", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "SexLifeOrOrientation",
+          "description": "Sex life or sexual orientation information.",
+          "sensitivity": "special_category",
+          "aliases": ["sexual orientation", "sex life"],
+          "column_name_patterns": ["sexual_orientation", "sex_life"],
+          "description_phrases": ["sexual orientation", "sex life"],
+          "retail_examples": ["survey data revealing sexual orientation"],
+          "source_refs": ["gdpr_article_9", "ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "CitizenshipImmigrationStatus",
+          "description": "Citizenship, immigration, residency, or work authorization status.",
+          "sensitivity": "sensitive",
+          "aliases": ["citizenship", "immigration status", "residency status"],
+          "column_name_patterns": ["citizenship", "immigration_status", "residency_status", "work_authorization"],
+          "description_phrases": ["citizenship status", "immigration status", "work authorization"],
+          "retail_examples": ["employee work authorization", "seller verification"],
+          "source_refs": ["ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "ChildData",
+          "description": "Personal data about a child or minor.",
+          "sensitivity": "sensitive",
+          "aliases": ["child data", "minor data", "under 13", "under 16"],
+          "column_name_patterns": ["child", "minor", "under_13", "under_16"],
+          "description_phrases": ["child data", "minor data", "under 13", "under 16"],
+          "retail_examples": ["child profile", "age-gated customer flag"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "NeuralData",
+          "description": "Neural data generated by measuring central or peripheral nervous system activity.",
+          "sensitivity": "special_category",
+          "aliases": ["neural data", "brain signal"],
+          "column_name_patterns": ["neural", "brain_signal"],
+          "description_phrases": ["neural data", "nervous system"],
+          "retail_examples": ["experimental wellness device data"],
+          "source_refs": ["cpra_statute_2026"]
+        }
+      ]
+    },
+    {
+      "name": "AuthSecrets",
+      "description": "Authentication, credential, token, and secret values that require restricted handling.",
+      "tags": [
+        {
+          "name": "AccountLogin",
+          "description": "Account login name or login identifier, especially when paired with account access data.",
+          "sensitivity": "sensitive",
+          "aliases": ["login", "account login", "username"],
+          "column_name_patterns": ["login", "username", "account_login", "user_name"],
+          "description_phrases": ["account login", "login identifier"],
+          "retail_examples": ["site username", "mobile app login"],
+          "source_refs": ["ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "PasswordCredential",
+          "description": "Password, password hash, credential, passcode, secret, or recovery answer.",
+          "sensitivity": "restricted",
+          "aliases": ["password", "password hash", "credential", "secret", "recovery answer"],
+          "column_name_patterns": ["password", "passwd", "pwd", "credential", "secret", "security_answer"],
+          "description_phrases": ["password", "credential", "security question", "recovery answer"],
+          "retail_examples": ["account password hash", "support verification answer"],
+          "source_refs": ["ccpa_sensitive_pi", "cpra_statute_2026"]
+        },
+        {
+          "name": "AccessToken",
+          "description": "Access token, refresh token, API token, session token, or bearer credential.",
+          "sensitivity": "restricted",
+          "aliases": ["access token", "refresh token", "session token", "api token"],
+          "column_name_patterns": ["access_token", "refresh_token", "session_token", "api_token", "bearer_token"],
+          "description_phrases": ["access token", "refresh token", "session token"],
+          "retail_examples": ["mobile app access token", "support integration token"],
+          "source_refs": ["ccpa_sensitive_pi"]
+        },
+        {
+          "name": "MFASecret",
+          "description": "Multi-factor authentication seed, backup code, OTP secret, or second-factor credential.",
+          "sensitivity": "restricted",
+          "aliases": ["mfa", "otp", "backup code", "totp"],
+          "column_name_patterns": ["mfa", "otp", "totp", "backup_code", "mfa_secret"],
+          "description_phrases": ["multi-factor", "one-time password", "backup code"],
+          "retail_examples": ["account MFA seed", "admin OTP backup code"],
+          "source_refs": ["ccpa_sensitive_pi"]
+        }
+      ]
+    },
+    {
+      "name": "PCI",
+      "description": "Payment card data and sensitive authentication data relevant to retail payment processing.",
+      "tags": [
+        {
+          "name": "PrimaryAccountNumber",
+          "description": "Payment card primary account number (PAN), full card number, or transformed PAN value.",
+          "sensitivity": "regulated_payment",
+          "aliases": ["pan", "card number", "primary account number"],
+          "column_name_patterns": ["pan", "card_number", "primary_account_number", "cc_number"],
+          "description_phrases": ["primary account number", "payment card number", "card number"],
+          "retail_examples": ["checkout PAN", "stored card account number"],
+          "source_refs": ["pci_dss"]
+        },
+        {
+          "name": "CardholderName",
+          "description": "Name printed on or associated with a payment card.",
+          "sensitivity": "regulated_payment",
+          "aliases": ["cardholder name", "name on card"],
+          "column_name_patterns": ["cardholder_name", "name_on_card"],
+          "description_phrases": ["cardholder name", "name on card"],
+          "retail_examples": ["payment card holder name"],
+          "source_refs": ["pci_dss"]
+        },
+        {
+          "name": "CardExpirationDate",
+          "description": "Payment card expiration month, year, or full expiration date.",
+          "sensitivity": "regulated_payment",
+          "aliases": ["expiration date", "expiry date", "card expiry"],
+          "column_name_patterns": ["card_exp", "expiration_date", "expiry", "exp_month", "exp_year"],
+          "description_phrases": ["card expiration", "expiration date", "expiry date"],
+          "retail_examples": ["stored payment method expiration"],
+          "source_refs": ["pci_dss"]
+        },
+        {
+          "name": "ServiceCode",
+          "description": "Payment card service code.",
+          "sensitivity": "regulated_payment",
+          "aliases": ["service code"],
+          "column_name_patterns": ["service_code", "card_service_code"],
+          "description_phrases": ["service code"],
+          "retail_examples": ["payment card service code"],
+          "source_refs": ["pci_dss"]
+        },
+        {
+          "name": "CardVerificationCode",
+          "description": "Card verification code or value such as CVV, CVC, CID, CAV2, CVN2, or similar value.",
+          "sensitivity": "restricted_payment",
+          "aliases": ["cvv", "cvc", "cid", "cav2", "cvn2", "card verification code"],
+          "column_name_patterns": ["cvv", "cvc", "cid", "cav2", "cvn2", "card_verification_code"],
+          "description_phrases": ["card verification code", "card verification value"],
+          "retail_examples": ["checkout CVV"],
+          "source_refs": ["pci_dss"]
+        },
+        {
+          "name": "TrackData",
+          "description": "Full track data, magnetic stripe data, chip-equivalent track data, or card authentication track data.",
+          "sensitivity": "restricted_payment",
+          "aliases": ["track data", "magnetic stripe", "track 1", "track 2"],
+          "column_name_patterns": ["track_data", "track1", "track2", "magstripe"],
+          "description_phrases": ["full track data", "magnetic stripe data", "chip equivalent"],
+          "retail_examples": ["point-of-sale swipe track data"],
+          "source_refs": ["pci_dss"]
+        },
+        {
+          "name": "PINBlock",
+          "description": "Payment card PIN, encrypted PIN block, or PIN verification data.",
+          "sensitivity": "restricted_payment",
+          "aliases": ["pin", "pin block", "encrypted pin"],
+          "column_name_patterns": ["pin", "pin_block", "encrypted_pin"],
+          "description_phrases": ["pin block", "encrypted pin"],
+          "retail_examples": ["debit payment PIN block"],
+          "source_refs": ["pci_dss"]
+        },
+        {
+          "name": "PaymentToken",
+          "description": "Payment token, network token, processor token, or vaulted payment method identifier.",
+          "sensitivity": "regulated_payment",
+          "aliases": ["payment token", "card token", "network token", "vault token"],
+          "column_name_patterns": ["payment_token", "card_token", "network_token", "vault_token"],
+          "description_phrases": ["payment token", "network token", "vault token"],
+          "retail_examples": ["stored card token", "processor customer payment token"],
+          "source_refs": ["pci_dss"]
+        },
+        {
+          "name": "LastFourPAN",
+          "description": "Last four digits or truncated representation of a payment card PAN.",
+          "sensitivity": "payment_reference",
+          "aliases": ["last four", "last4", "truncated pan"],
+          "column_name_patterns": ["last4", "last_four", "pan_last4", "card_last4"],
+          "description_phrases": ["last four", "truncated pan"],
+          "retail_examples": ["payment method display last four"],
+          "source_refs": ["pci_dss"]
+        }
+      ]
+    },
+    {
+      "name": "RetailCustomerData",
+      "description": "Retail-specific customer data categories that often become personal data when tied to customer, household, device, or account identifiers.",
+      "tags": [
+        {
+          "name": "StoreVisit",
+          "description": "Store visit, footfall, appointment, pickup, or in-store interaction tied to a person, household, or device.",
+          "sensitivity": "personal",
+          "aliases": ["store visit", "footfall", "in-store visit", "appointment"],
+          "column_name_patterns": ["store_visit", "visit_id", "appointment_id", "pickup_visit"],
+          "description_phrases": ["store visit", "in-store visit", "customer appointment"],
+          "retail_examples": ["BOPIS pickup visit", "store appointment"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "ReturnHistory",
+          "description": "Return, refund, exchange, claims, or return fraud history tied to a customer.",
+          "sensitivity": "personal",
+          "aliases": ["return history", "refund history", "exchange history"],
+          "column_name_patterns": ["return_history", "refund_history", "exchange_history", "return_score"],
+          "description_phrases": ["return history", "refund history", "exchange history"],
+          "retail_examples": ["customer return profile", "refund behavior history"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "WarrantyRegistration",
+          "description": "Warranty registration, product ownership, or service registration tied to a person.",
+          "sensitivity": "personal",
+          "aliases": ["warranty", "registration", "product ownership"],
+          "column_name_patterns": ["warranty", "registration", "product_registration", "owner_id"],
+          "description_phrases": ["warranty registration", "product registration", "product ownership"],
+          "retail_examples": ["appliance warranty registration", "product owner profile"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "GiftRegistry",
+          "description": "Gift registry, wishlist, event registry, or recipient list tied to a person or household.",
+          "sensitivity": "personal",
+          "aliases": ["gift registry", "wishlist", "event registry"],
+          "column_name_patterns": ["registry", "wishlist", "gift_registry", "event_registry"],
+          "description_phrases": ["gift registry", "wishlist", "event registry"],
+          "retail_examples": ["wedding registry", "baby registry", "customer wishlist"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "CouponPromotionHistory",
+          "description": "Coupon, offer, promotion, discount, or campaign interaction history tied to a customer.",
+          "sensitivity": "personal",
+          "aliases": ["coupon history", "promotion history", "offer history"],
+          "column_name_patterns": ["coupon", "promotion", "offer", "discount", "campaign_response"],
+          "description_phrases": ["coupon history", "promotion history", "offer redemption"],
+          "retail_examples": ["personalized offer redemption", "loyalty coupon use"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "CustomerSegment",
+          "description": "Customer segment, audience, propensity, score, or inferred profile used for analytics or activation.",
+          "sensitivity": "personal",
+          "aliases": ["customer segment", "audience", "propensity score", "profile score"],
+          "column_name_patterns": ["segment", "audience", "propensity", "score", "persona"],
+          "description_phrases": ["customer segment", "propensity score", "audience membership"],
+          "retail_examples": ["high value segment", "churn propensity", "lookalike audience"],
+          "source_refs": ["edpb_personal_data"]
+        },
+        {
+          "name": "FraudSignal",
+          "description": "Fraud, abuse, risk, trust, identity verification, or loss prevention signal tied to a person, device, or transaction.",
+          "sensitivity": "sensitive",
+          "aliases": ["fraud signal", "risk score", "trust score", "loss prevention"],
+          "column_name_patterns": ["fraud", "risk_score", "trust_score", "abuse", "loss_prevention"],
+          "description_phrases": ["fraud signal", "risk score", "trust score", "loss prevention"],
+          "retail_examples": ["return fraud score", "payment fraud rule outcome"],
+          "source_refs": ["edpb_personal_data", "ccpa_sensitive_pi"]
+        },
+        {
+          "name": "DeliveryInstructions",
+          "description": "Delivery notes, access instructions, pickup instructions, or other free text that may reveal personal information.",
+          "sensitivity": "personal",
+          "aliases": ["delivery instructions", "delivery notes", "access instructions"],
+          "column_name_patterns": ["delivery_instruction", "delivery_note", "pickup_instruction", "access_instruction"],
+          "description_phrases": ["delivery instructions", "delivery notes", "access instructions"],
+          "retail_examples": ["leave-at-door note", "building access instructions"],
+          "source_refs": ["edpb_personal_data"]
+        }
+      ]
+    }
+  ]
+}

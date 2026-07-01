@@ -1,0 +1,29 @@
+{
+  "targets": [
+    {
+      "site_url": "https://tenant.sharepoint.com/sites/example",
+      "drive_name": "Documents",
+      "folder_path": ""
+    }
+  ],
+  "allowed_extensions": ["pdf", "docx", "xlsx", "pptx"],
+  "document_globs": [],
+  "max_documents": null,
+  "max_text_chars": 18000,
+  "max_llm_chars": 6000,
+  "max_evidence_snippets": 12,
+  "openai_model": "gpt-5.4-mini",
+  "min_confidence": 0.7,
+  "dry_run": true,
+  "concurrency": 4,
+  "local_only": false,
+  "publish_to_om": true,
+  "om_storage_service_name": "sharepoint",
+  "om_storage_service_display_name": "SharePoint",
+  "default_dsr_glossary": "DSR",
+  "default_dsr_classification": "DSR",
+  "audit_file": "logs/sharepoint_dsr_audit.jsonl",
+  "document_progress_log_file": "logs/sharepoint_dsr_documents.log",
+  "results_file": "logs/sharepoint_dsr_results.jsonl",
+  "skip_completed": true
+}

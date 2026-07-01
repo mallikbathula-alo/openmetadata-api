@@ -1,0 +1,100 @@
+{
+  "glossary_csv_dir": "~/Downloads/glossaries",
+  "min_glossary_score": 0.72,
+  "max_glossary_terms_per_column": 3,
+  "max_tags_per_column": 4,
+  "overwrite_column_descriptions": false,
+  "update_column_type_display": true,
+  "label_type": "Automated",
+  "dry_run": true,
+  "concurrency": 4,
+  "audit_file": "logs/schema_enrichment_audit.jsonl",
+  "table_progress_log_file": "logs/schema_enrichment_tables.log",
+  "skip_completed": true,
+  "preferred_glossary_prefixes": [
+    "Revenue_Metrics.",
+    "Spend_and_ROAS.",
+    "Customer_Metrics.",
+    "Digital_Performance.",
+    "Loyalty_and_Membership.",
+    "Marketing_Channels.",
+    "Operations_and_Fulfillment.",
+    "Inventory_Metrics.",
+    "Retail_Metrics.",
+    "Omni_Channel.",
+    "Customer360.",
+    "Marketing.",
+    "Loyalty.",
+    "Ecommerce.",
+    "Metrics.",
+    "BusinessGlossary."
+  ],
+  "tag_rules": {
+    "PII.Sensitive": {
+      "patterns": [
+        "\\b(user email|customer email|email address|e mail address)\\b",
+        "\\b(phone number|mobile phone|mobile number|telephone)\\b",
+        "\\b(address|postal|zip)\\b",
+        "\\b(ssn|social security|passport|driver license|national id)\\b",
+        "\\b(credit card|card number|bank account|routing number)\\b",
+        "\\b(password|secret|token|api key)\\b",
+        "\\b(first name|last name|full name|customer name)\\b"
+      ],
+      "glossary_prefixes": []
+    },
+    "PersonalData.Personal": {
+      "patterns": [
+        "\\bcustomer id\\b",
+        "\\buser id\\b",
+        "\\bprofile\\b",
+        "\\b(user email|customer email|email address)\\b",
+        "\\b(phone number|mobile phone|mobile number|telephone)\\b"
+      ],
+      "glossary_prefixes": [
+        "Customer360.Customer",
+        "BusinessGlossary.Customer"
+      ]
+    },
+    "Domain.Customer360": {
+      "patterns": [
+        "\\bcustomer\\b",
+        "\\buser\\b",
+        "\\bprofile\\b",
+        "\\bsegment\\b"
+      ],
+      "glossary_prefixes": [
+        "Customer360.",
+        "Customer_Metrics."
+      ]
+    },
+    "Domain.Marketing": {
+      "patterns": [
+        "\\bcampaign\\b",
+        "\\bchannel\\b",
+        "\\battribution\\b",
+        "\\bnotification\\b",
+        "\\bemail\\b",
+        "\\bbraze\\b",
+        "\\butm\\b"
+      ],
+      "glossary_prefixes": [
+        "Marketing.",
+        "Marketing_Channels.",
+        "Spend_and_ROAS."
+      ]
+    },
+    "Domain.Loyalty": {
+      "patterns": [
+        "\\bloyalty\\b",
+        "\\bmember\\b",
+        "\\bpoints\\b",
+        "\\breward\\b",
+        "\\bredemption\\b"
+      ],
+      "glossary_prefixes": [
+        "Loyalty.",
+        "Loyalty_and_Membership."
+      ]
+    }
+  }
+}

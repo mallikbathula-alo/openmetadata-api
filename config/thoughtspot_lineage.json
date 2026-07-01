@@ -1,0 +1,20 @@
+{
+  "ts_service_name": "ThoughtSpot",
+  "ts_token_validity_seconds": 86400,
+  "db_service_prefixes": ["Redshift.dev", "Redshift"],
+  "schema_aliases": {
+    "analytics_gold": "gold",
+    "analytics_silver": "silver",
+    "analytics_bronze": "bronze",
+    "analytics_public": "public"
+  },
+  "create_dashboard_assets": true,
+  "refresh_existing_assets": false,
+  "include_associated_tml": false,
+  "dry_run": true,
+  "concurrency": 1,
+  "audit_file": "logs/thoughtspot_lineage_audit.jsonl",
+  "progress_log_file": "logs/thoughtspot_lineage_liveboards.log",
+  "plan_file": "logs/thoughtspot_lineage_plan.json",
+  "skip_completed": true
+}

@@ -1,8 +1,0 @@
-{
-  "_comment": "Custom Properties - Default values for extension fields",
-  "_documentation": "These properties must be defined in OpenMetadata Type settings before use. Keys are property names, values are default values to set.",
-  
-  "dataGovernanceStatus": "Pending Review",
-  "lastEnrichmentRun": "auto-populated",
-  "enrichmentSource": "enrichment-agent-v1"
-}
