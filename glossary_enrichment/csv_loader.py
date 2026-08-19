@@ -51,15 +51,10 @@ def _entries_from_csv(csv_path: str | Path) -> tuple[list[GlossaryTerm], list[Gl
                 continue
 
             parent = _csv_value(row, "parent")
-            if parent:
-                glossary_fqn, parent_fqn = _normalize_parent(parent)
-                fqn = f"{parent_fqn or glossary_fqn}.{name}"
-            elif stem == "Governance_Children":
+            if not parent:
                 continue
-            else:
-                glossary_fqn = stem
-                fqn = f"{glossary_fqn}.{name}"
-                parent_fqn = ""
+            glossary_fqn, parent_fqn = _normalize_parent(parent)
+            fqn = f"{parent_fqn or glossary_fqn}.{name}"
 
             terms.append(
                 GlossaryTerm(
@@ -68,6 +63,8 @@ def _entries_from_csv(csv_path: str | Path) -> tuple[list[GlossaryTerm], list[Gl
                     display_name=_csv_value(row, "displayName"),
                     description=_csv_value(row, "description"),
                     synonyms=_parse_synonyms(_csv_value(row, "synonyms")),
+                    owner=_csv_value(row, "owner"),
+                    reviewers=_parse_entity_refs(_csv_value(row, "reviewers")),
                     parent_fqn=parent_fqn,
                     glossary_fqn=glossary_fqn,
                     source=f"csv:{path.name}",
@@ -85,12 +82,22 @@ def glossary_term_from_api(data: dict) -> GlossaryTerm:
     else:
         parsed_synonyms = tuple(str(item) for item in synonyms if item)
 
+    owner = _entity_ref_to_csv(data.get("owner") or {})
+    reviewers_data = data.get("reviewers") or []
+    reviewers = tuple(
+        value
+        for value in (_entity_ref_to_csv(item) for item in reviewers_data)
+        if value
+    )
+
     return GlossaryTerm(
         fqn=data.get("fullyQualifiedName") or data.get("name") or "",
         name=data.get("name") or "",
         display_name=data.get("displayName") or "",
         description=data.get("description") or "",
         synonyms=parsed_synonyms,
+        owner=owner,
+        reviewers=reviewers,
         parent_fqn=parent.get("fullyQualifiedName") or "",
         glossary_fqn=glossary.get("fullyQualifiedName") or "",
         source="live",
@@ -110,6 +117,29 @@ def _parse_synonyms(value: str) -> tuple[str, ...]:
         if chunk:
             parts.append(chunk)
     return tuple(parts)
+
+
+def _parse_entity_refs(value: str) -> tuple[str, ...]:
+    if not value:
+        return ()
+    refs = []
+    for chunk in value.replace(";", ",").split(","):
+        chunk = chunk.strip()
+        if chunk:
+            refs.append(chunk)
+    return tuple(refs)
+
+
+def _entity_ref_to_csv(value: dict) -> str:
+    if not value:
+        return ""
+    ref_type = (value.get("type") or "").strip()
+    ref_name = (value.get("name") or value.get("fullyQualifiedName") or "").strip()
+    if not ref_name:
+        return ""
+    if ref_type:
+        return f"{ref_type}:{ref_name}"
+    return ref_name
 
 
 def _normalize_parent(parent: str) -> tuple[str, str]:

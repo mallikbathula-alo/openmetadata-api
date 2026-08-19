@@ -1,0 +1,12 @@
+parent,name*,displayName,description,synonyms
+,PII,PII,Information that directly identifies a person or can reasonably be linked to a person.,
+,Customer,Customer,Customer identity and lifecycle metric glossary.,
+,Digital_Performance,Digital Performance,Digital channel and campaign performance glossary.,
+,Inventory,Inventory,Inventory level and stock movement glossary.,
+,Loyalty_and_Membership,Loyalty and Membership,Loyalty program and membership behavior glossary.,
+,Marketing_Channels,Marketing Channels,Marketing channel performance and engagement glossary.,
+,Omni_Channel,Omni Channel,Cross-channel customer journey and fulfillment glossary.,
+,Operations_and_Fulfillment,Operations and Fulfillment,Operational efficiency and fulfillment glossary.,
+,Retail,Retail,Retail trading, sales, and store operations glossary.,
+,Revenue,Revenue,Revenue generation and financial performance glossary.,
+,Spend_and_ROAS,Spend and ROAS,Marketing spend and return-on-ad-spend glossary.,

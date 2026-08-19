@@ -1,0 +1,2 @@
+name*,displayName,description,metricType,expression
+gross_sales,Gross Sales,Total gross sales amount,SUM,SUM(gross_sales)

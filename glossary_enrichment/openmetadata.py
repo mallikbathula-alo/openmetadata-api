@@ -105,9 +105,53 @@ class OpenMetadataGlossaryAccess:
         }
         if term.synonyms:
             payload["synonyms"] = list(term.synonyms)
+        if term.owner:
+            owner_ref = self._resolve_entity_ref(term.owner)
+            if owner_ref:
+                payload["owners"] = [owner_ref]
+        if term.reviewers:
+            reviewer_refs = [
+                ref
+                for ref in (self._resolve_entity_ref(value) for value in term.reviewers if value)
+                if ref
+            ]
+            if reviewer_refs:
+                payload["reviewers"] = reviewer_refs
         if term.parent_fqn and term.parent_fqn != glossary_name:
             payload["parent"] = term.parent_fqn
         self._client.post("/api/v1/glossaryTerms", json_data=payload)
+
+    def _resolve_entity_ref(self, value: str) -> dict[str, str]:
+        raw_ref = _entity_ref_from_csv(value)
+        if not raw_ref:
+            return {}
+        ref_type = (raw_ref.get("type") or "user").strip().lower()
+        ref_name = (raw_ref.get("name") or "").strip()
+        if not ref_name:
+            return {}
+
+        # Some OM APIs require id-backed entity references for owners/reviewers.
+        if _looks_like_uuid(ref_name):
+            return {"type": ref_type, "id": ref_name}
+
+        route = "users" if ref_type == "user" else "teams" if ref_type == "team" else ""
+        if route:
+            try:
+                response = self._client.get(f"/api/v1/{route}/name/{quote(ref_name, safe='')}")
+                data = response.data or {}
+                entity_id = data.get("id")
+                if entity_id:
+                    resolved_type = (data.get("type") or ref_type).lower()
+                    resolved_name = data.get("name") or ref_name
+                    result = {"type": resolved_type, "id": entity_id, "name": resolved_name}
+                    fqn = data.get("fullyQualifiedName")
+                    if fqn:
+                        result["fullyQualifiedName"] = fqn
+                    return result
+            except Exception:
+                return {}
+
+        return {}
 
     def delete_glossary(self, glossary: dict[str, Any] | str) -> str:
         if isinstance(glossary, dict):
@@ -134,3 +178,20 @@ def _display_name(value: str) -> str:
 
 def _looks_like_uuid(value: str) -> bool:
     return len(value) == 36 and value.count("-") == 4
+
+
+def _entity_ref_from_csv(value: str) -> dict[str, str]:
+    raw = (value or "").strip()
+    if not raw:
+        return {}
+    if ":" in raw:
+        ref_type, ref_name = raw.split(":", 1)
+        ref_type = ref_type.strip() or "user"
+        ref_name = ref_name.strip()
+    else:
+        ref_type = "user"
+        ref_name = raw
+    payload = {"type": ref_type, "name": ref_name}
+    if "." in ref_name:
+        payload["fullyQualifiedName"] = ref_name
+    return payload
