@@ -1,5 +1,5 @@
 {
-  "glossary_csv_dir": "~/Downloads/glossaries",
+  "glossary_csv_dir": "data/glossaries",
   "default_glossary_name": "",
   "dry_run": true
 }

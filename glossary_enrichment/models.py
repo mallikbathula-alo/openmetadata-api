@@ -25,6 +25,8 @@ class GlossaryTerm:
     display_name: str = ""
     description: str = ""
     synonyms: tuple[str, ...] = ()
+    owner: str = ""
+    reviewers: tuple[str, ...] = ()
     parent_fqn: str = ""
     glossary_fqn: str = ""
     source: str = "live"

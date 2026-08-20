@@ -15,6 +15,7 @@ an explicit `--apply` flag.
 | `src/` | Shared configuration, logging, HTTP client, retry, proxy, and asset provisioning utilities. |
 | `schema_enrichment/` | Deterministic DBT table-description parsing into OpenMetadata schema columns, plus conservative glossary/tag matching. |
 | `glossary_enrichment/` | Local CSV glossary import, rebuild, delete, and summarize workflows for OpenMetadata glossaries. |
+| `metrics_enrichment/` | Local CSV metric summarize/provision workflows for OpenMetadata metrics. |
 | `llm_schema_enrichment/` | OpenAI-assisted table/column descriptions, glossary terms, and classification tags. |
 | `sharepoint_dsr_classification/` | Microsoft Graph crawler and DSR classifier that publishes SharePoint documents as OpenMetadata containers. |
 | `silver_schema_batch/` | End-to-end Silver table cleanup and enrichment orchestration with checkpoint/resume, retries, and verification. |
@@ -49,6 +50,11 @@ conservative rule-based matching. This module does not use OpenAI.
 
 CSV glossary files are used for matching only. Use `glossary_enrichment` when
 you need to create, rebuild, or delete glossary objects in OpenMetadata.
+
+### `metrics_enrichment`
+
+Reads local metric CSV files, summarizes CSV/live metrics grouped by metric type,
+and provisions missing OpenMetadata metric definitions.
 
 ### `llm_schema_enrichment`
 
@@ -144,6 +150,7 @@ Each module has a JSON config with environment-variable overrides:
 | Config | Used By |
 | --- | --- |
 | `config/glossary_enrichment.json` | Local CSV glossary import/delete/rebuild. |
+| `config/metrics_enrichment.json` | Local CSV metric summarize/provision. |
 | `config/schema_enrichment.json` | Deterministic DBT-to-schema enrichment and matching thresholds. |
 | `config/llm_schema_enrichment.json` | OpenAI model, creation policy, candidate limits, audit logs, and bootstrap catalog path. |
 | `config/sharepoint_dsr_classification.json` | SharePoint targets, detector/classification policy, and publishing settings. |
@@ -176,6 +183,18 @@ Summarize glossary CSV and live OpenMetadata glossary counts:
 
 ```bash
 python -m glossary_enrichment --summarize
+```
+
+Summarize metric CSV and live OpenMetadata metric counts:
+
+```bash
+python -m metrics_enrichment --summarize
+```
+
+Provision metric CSVs:
+
+```bash
+python -m metrics_enrichment --provision --apply
 ```
 
 Provision glossary CSVs:

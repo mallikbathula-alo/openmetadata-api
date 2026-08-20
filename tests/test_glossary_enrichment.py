@@ -2,6 +2,7 @@
 
 from glossary_enrichment.csv_loader import csv_catalog_from_dir, terms_from_csv
 from glossary_enrichment.models import GlossaryCatalog, GlossaryDefinition, GlossaryTerm
+from glossary_enrichment.openmetadata import OpenMetadataGlossaryAccess
 from glossary_enrichment.service import GlossaryDeleter, GlossaryProvisioner
 
 
@@ -99,6 +100,76 @@ def test_governance_children_parent_maps_to_parent_glossary(tmp_path):
     assert terms[0].fqn == "Customer_Metrics.New_Customer"
     assert terms[0].parent_fqn == ""
     assert terms[0].glossary_fqn == "Customer_Metrics"
+
+
+def test_regular_csv_rows_with_empty_parent_are_skipped(tmp_path):
+    csv_path = tmp_path / "PII.csv"
+    csv_path.write_text(
+        "parent,name*,displayName,description,synonyms\n"
+        ',PII,PII,"Summary row should be skipped",\n'
+        'PII,Email,Email,"A real term",Email\n'
+    )
+
+    terms = terms_from_csv(csv_path)
+
+    assert len(terms) == 1
+    assert terms[0].fqn == "PII.Email"
+
+
+def test_owner_and_reviewers_are_loaded_from_csv(tmp_path):
+    csv_path = tmp_path / "PII.csv"
+    csv_path.write_text(
+        "parent,name*,displayName,description,synonyms,reviewers,owner\n"
+        'PII,Email,Email,"An email",Email,user:reviewer.one;team:DataGovernance,user:arezoo.samimi\n'
+    )
+
+    terms = terms_from_csv(csv_path)
+
+    assert terms[0].owner == "user:arezoo.samimi"
+    assert terms[0].reviewers == ("user:reviewer.one", "team:DataGovernance")
+
+
+def test_create_glossary_term_uses_owners_field_not_owner():
+    class FakeClient:
+        def __init__(self):
+            self.path = ""
+            self.payload = {}
+
+        class _Response:
+            def __init__(self, data):
+                self.data = data
+                self.is_success = True
+
+        def get(self, path):
+            if path.endswith("/users/name/arezoo.samimi"):
+                return self._Response({"id": "user-1", "type": "user", "name": "arezoo.samimi"})
+            if path.endswith("/users/name/reviewer.one"):
+                return self._Response({"id": "user-2", "type": "user", "name": "reviewer.one"})
+            raise AssertionError(f"Unexpected lookup path: {path}")
+
+        def post(self, path, json_data):
+            self.path = path
+            self.payload = json_data
+
+    client = FakeClient()
+    access = OpenMetadataGlossaryAccess(client)
+    access.create_glossary_term(
+        GlossaryTerm(
+            fqn="PII.Email",
+            name="Email",
+            display_name="Email",
+            description="Email address",
+            owner="user:arezoo.samimi",
+            reviewers=("user:reviewer.one",),
+            glossary_fqn="PII",
+            source="csv:PII.csv",
+        )
+    )
+
+    assert client.path == "/api/v1/glossaryTerms"
+    assert "owner" not in client.payload
+    assert client.payload["owners"] == [{"type": "user", "id": "user-1", "name": "arezoo.samimi"}]
+    assert client.payload["reviewers"] == [{"type": "user", "id": "user-2", "name": "reviewer.one"}]
 
 
 def test_delete_all_glossaries_hard_deletes_every_live_glossary():
